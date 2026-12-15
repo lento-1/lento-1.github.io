@@ -534,6 +534,7 @@
 
   function table3Chart() {
     const T = D.table3, box = document.getElementById('t3Chart');
+    if (!box) return;
     const series = ['qwen', 'lento', 'astra'].map(k => ({ key: k, cls: 's-' + k, label: D.series[k].label }));
     const hidden = new Set();
     const draw = () => groupedBars(box, {
