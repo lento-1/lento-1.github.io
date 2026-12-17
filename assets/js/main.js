@@ -201,7 +201,7 @@
 
     const startPlay = (tile, vid, restart = false) => {
       tile.dataset.state = 'writing';
-      vid.playbackRate = speedMode === 'full' ? 1 : 1.5;
+      vid.playbackRate = speedMode === 'full' ? 1 : 2.0;
       const tryPlay = () => {
         if (restart && vid.readyState >= 1) {
           try { vid.currentTime = 0; } catch (_) {}
@@ -260,10 +260,14 @@
         if (myRun !== runId) return;
         const map = Object.fromEntries(pairs);
         tiles.forEach(({ vid, url }) => { vid.src = map[url]; });
-        const staggerMs = speedMode === 'full' ? 1400 : 420;
+        const staggerMs = speedMode === 'full' ? 150 : 0;
         tiles.forEach(({ tile, vid }, i) => {
-          const id = setTimeout(() => startPlay(tile, vid, false), i * staggerMs);
-          timers.push(id);
+          if (staggerMs === 0) {
+            startPlay(tile, vid, false);
+          } else {
+            const id = setTimeout(() => startPlay(tile, vid, false), i * staggerMs);
+            timers.push(id);
+          }
         });
       });
     };
