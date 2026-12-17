@@ -185,7 +185,24 @@
     const updateCounter = () => {
       twCount.textContent = `${twInput.value.length} / ${MAX_LEN}`;
     };
-    const srcFor = ch => speedMode === 'full' ? `assets/video/letters_full/${ch}.mp4?v=2` : `assets/video/letters/${ch}.mp4?v=2`;
+    const srcFor = ch => speedMode === 'full' ? `assets/video/letters_full/${ch}.mp4?v=2` : `assets/video/letters/${ch}.mp4?v=3`;
+
+    const startPlay = (tile, vid, restart = false) => {
+      tile.dataset.state = 'writing';
+      const tryPlay = () => {
+        if (restart && vid.readyState >= 1) {
+          try { vid.currentTime = 0; } catch (_) {}
+        }
+        const p = vid.play();
+        if (p && p.catch) p.catch(() => {});
+      };
+      if (vid.readyState >= 2) {
+        tryPlay();
+      } else {
+        vid.addEventListener('canplay', tryPlay, { once: true });
+        if (vid.networkState === 0) vid.load();
+      }
+    };
 
     const playWord = raw => {
       clearTimers();
@@ -215,25 +232,18 @@
           tile.title = `Click to replay "${ch}"`;
           tile.innerHTML = `<video muted playsinline preload="auto" src="${srcFor(ch)}"></video><span class="tw-char">${ch}</span><span class="tw-status">writing…</span>`;
           const vid = $('video', tile);
+          vid.muted = true;
           vid.addEventListener('ended', () => { tile.dataset.state = 'done'; });
-          tile.addEventListener('click', () => {
-            tile.dataset.state = 'writing';
-            vid.currentTime = 0;
-            vid.play().catch(() => {});
-          });
+          tile.addEventListener('click', () => startPlay(tile, vid, true));
           row.appendChild(tile);
           tiles.push({ tile, vid });
         }
         twStage.appendChild(row);
       }
 
-      const staggerMs = speedMode === 'full' ? 2200 : 950;
+      const staggerMs = speedMode === 'full' ? 2200 : 750;
       tiles.forEach(({ tile, vid }, i) => {
-        const id = setTimeout(() => {
-          tile.dataset.state = 'writing';
-          vid.currentTime = 0;
-          vid.play().catch(() => {});
-        }, i * staggerMs);
+        const id = setTimeout(() => startPlay(tile, vid, false), i * staggerMs);
         timers.push(id);
       });
     };
