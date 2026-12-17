@@ -166,7 +166,9 @@
   const twForm = $('#twForm'), twInput = $('#twInput'), twCount = $('#twCount');
   const twStage = $('#twStage'), twHint = $('#twHint'), twReplay = $('#twReplay');
   if (twForm && twStage) {
-    const MAX_LEN = 10;
+    const MAX_LEN = 16;
+    const ALLOWED_RE = /[^A-Z /,，;；|\\]/g;
+    const SEP_RE = /[\s/,，;；|\\]+/;
     let speedMode = 'fast'; // 'fast' (4x) or 'full' (1x)
     let timers = [];
     let currentWord = 'LENTO';
@@ -175,8 +177,9 @@
     const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
     const sanitize = raw => {
       const upper = raw.toUpperCase();
-      const cleaned = upper.replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').slice(0, MAX_LEN);
-      const dropped = upper.replace(/[^A-Z ]/g, '').length !== upper.length;
+      const stripped = upper.replace(ALLOWED_RE, '');
+      const cleaned = stripped.slice(0, MAX_LEN);
+      const dropped = stripped.length !== upper.length;
       return { cleaned, dropped };
     };
     const updateCounter = () => {
@@ -189,39 +192,38 @@
       const { cleaned, dropped } = sanitize(raw);
       twInput.value = cleaned;
       updateCounter();
-      const trimmed = cleaned.trim();
-      if (!trimmed) {
+      const lines = cleaned.split(SEP_RE).filter(Boolean);
+      if (!lines.length) {
         twHint.textContent = 'Enter at least one English letter (A–Z).';
         twStage.innerHTML = '<p class="tw-empty">Type a word above and press Write.</p>';
         return;
       }
-      twHint.textContent = dropped ? 'Only English letters A–Z and spaces are supported (up to 10 characters).' : '';
-      currentWord = trimmed;
+      twHint.textContent = dropped ? 'Only A–Z and line-break separators (space, /, ,) are supported (up to 16 chars).' : '';
+      currentWord = cleaned.trim();
       twStage.innerHTML = '';
 
       const tiles = [];
-      for (const ch of trimmed) {
-        if (ch === ' ') {
-          const sp = document.createElement('div');
-          sp.className = 'tw-space';
-          twStage.appendChild(sp);
-          continue;
+      for (const line of lines) {
+        const row = document.createElement('div');
+        row.className = 'tw-row';
+        for (const ch of line) {
+          const tile = document.createElement('div');
+          tile.className = 'tw-tile';
+          tile.dataset.ch = ch;
+          tile.dataset.state = 'waiting';
+          tile.title = `Click to replay "${ch}"`;
+          tile.innerHTML = `<video muted playsinline preload="auto" src="${srcFor(ch)}"></video><span class="tw-char">${ch}</span><span class="tw-status">writing…</span>`;
+          const vid = $('video', tile);
+          vid.addEventListener('ended', () => { tile.dataset.state = 'done'; });
+          tile.addEventListener('click', () => {
+            tile.dataset.state = 'writing';
+            vid.currentTime = 0;
+            vid.play().catch(() => {});
+          });
+          row.appendChild(tile);
+          tiles.push({ tile, vid });
         }
-        const tile = document.createElement('div');
-        tile.className = 'tw-tile';
-        tile.dataset.ch = ch;
-        tile.dataset.state = 'waiting';
-        tile.title = `Click to replay "${ch}"`;
-        tile.innerHTML = `<video muted playsinline preload="auto" src="${srcFor(ch)}"></video><span class="tw-char">${ch}</span><span class="tw-status">writing…</span>`;
-        const vid = $('video', tile);
-        vid.addEventListener('ended', () => { tile.dataset.state = 'done'; });
-        tile.addEventListener('click', () => {
-          tile.dataset.state = 'writing';
-          vid.currentTime = 0;
-          vid.play().catch(() => {});
-        });
-        twStage.appendChild(tile);
-        tiles.push({ tile, vid });
+        twStage.appendChild(row);
       }
 
       const staggerMs = speedMode === 'full' ? 2200 : 950;
@@ -239,7 +241,7 @@
       const { cleaned, dropped } = sanitize(twInput.value);
       if (cleaned !== twInput.value) twInput.value = cleaned;
       updateCounter();
-      twHint.textContent = dropped ? 'Letters A–Z and spaces only (max 10 characters).' : '';
+      twHint.textContent = dropped ? 'Letters A–Z and line-break separators (space, /, ,) only (max 16 chars).' : '';
     });
     twForm.addEventListener('submit', e => { e.preventDefault(); playWord(twInput.value); });
     twReplay.addEventListener('click', () => playWord(twInput.value || currentWord));

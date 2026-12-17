@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=9">
+<link rel="stylesheet" href="assets/css/style.css?v=10">
 </head>
 <body>
 
@@ -876,13 +876,13 @@ robo.<b>move_delta</b>(dxyz=[0.00, 0.00, 0.10], ...)</code></pre></div>
   <div class="wrap">
     <p class="eyebrow"><span>07</span>Interactive Demo</p>
     <h2 class="section-title reveal">Play with <span class="hl">Lento</span>: Type Any Word</h2>
-    <p class="lede reveal">Type up to 10 English letters below. Each letter is a real, zero-shot rollout of Lento 1.0 writing on a physical Franka arm—trained purely in simulation, with zero real-world handwriting demos.</p>
+    <p class="lede reveal">Type up to 16 characters below (use space, <code>/</code>, or <code>,</code> to start a new line). Each letter is a real, zero-shot rollout of Lento 1.0 writing on a physical Franka arm—trained purely in simulation, with zero real-world handwriting demos.</p>
 
     <div class="tw-shell reveal" id="typewriterApp">
       <form class="tw-bar" id="twForm" autocomplete="off">
         <div class="tw-input-wrap">
-          <input type="text" id="twInput" value="LENTO" maxlength="10" placeholder="Type A–Z (max 10 chars)…" aria-label="Word for Lento to write" spellcheck="false">
-          <span class="tw-count" id="twCount">5 / 10</span>
+          <input type="text" id="twInput" value="LENTO" maxlength="16" placeholder="Type A–Z (space, / or , = new line)…" aria-label="Word for Lento to write" spellcheck="false">
+          <span class="tw-count" id="twCount">5 / 16</span>
         </div>
         <button class="tw-submit" id="twSubmit" type="submit">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -903,7 +903,7 @@ robo.<b>move_delta</b>(dxyz=[0.00, 0.00, 0.10], ...)</code></pre></div>
         <button type="button" data-word="ROBOT">ROBOT</button>
         <button type="button" data-word="HELLO">HELLO</button>
         <button type="button" data-word="REAL TIME">REAL TIME</button>
-        <button type="button" data-word="STRIDING">STRIDING</button>
+        <button type="button" data-word="STRIDING AI">STRIDING AI</button>
         <button type="button" data-word="AI AGENT">AI AGENT</button>
       </div>
 
@@ -911,7 +911,7 @@ robo.<b>move_delta</b>(dxyz=[0.00, 0.00, 0.10], ...)</code></pre></div>
 
       <div class="tw-stage" id="twStage" aria-live="polite"></div>
 
-      <p class="fine center">Click any finished letter tile to replay it individually · Max 10 characters (A–Z &amp; spaces).</p>
+      <p class="fine center">Click any finished letter tile to replay it individually · Max 16 chars (A–Z; space, /, or , starts a new line).</p>
     </div>
 
     <div class="pearl-showcase reveal">
@@ -1005,6 +1005,6 @@ robo.<b>move_delta</b>(dxyz=[0.00, 0.00, 0.10], ...)</code></pre></div>
 <script defer src="assets/js/data.js?v=3"></script>
 <script defer src="assets/js/charts.js?v=8"></script>
 <script defer src="assets/js/diagrams.js?v=3"></script>
-<script defer src="assets/js/main.js?v=3"></script>
+<script defer src="assets/js/main.js?v=4"></script>
 </body>
 </html>
