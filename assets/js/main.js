@@ -186,9 +186,22 @@
       twCount.textContent = `${twInput.value.length} / ${MAX_LEN}`;
     };
     const srcFor = ch => speedMode === 'full' ? `assets/video/letters_full/${ch}.mp4?v=2` : `assets/video/letters/${ch}.mp4?v=3`;
+    const blobCache = new Map();
+    let runId = 0;
+
+    const loadBlobUrl = url => {
+      if (blobCache.has(url)) return blobCache.get(url);
+      const p = fetch(url)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(b => URL.createObjectURL(b))
+        .catch(() => url); // graceful fallback to direct URL
+      blobCache.set(url, p);
+      return p;
+    };
 
     const startPlay = (tile, vid, restart = false) => {
       tile.dataset.state = 'writing';
+      vid.playbackRate = speedMode === 'full' ? 1 : 1.5;
       const tryPlay = () => {
         if (restart && vid.readyState >= 1) {
           try { vid.currentTime = 0; } catch (_) {}
@@ -200,12 +213,12 @@
         tryPlay();
       } else {
         vid.addEventListener('canplay', tryPlay, { once: true });
-        if (vid.networkState === 0) vid.load();
       }
     };
 
     const playWord = raw => {
       clearTimers();
+      const myRun = ++runId;
       const { cleaned, dropped } = sanitize(raw);
       twInput.value = cleaned;
       updateCounter();
@@ -230,21 +243,28 @@
           tile.dataset.ch = ch;
           tile.dataset.state = 'waiting';
           tile.title = `Click to replay "${ch}"`;
-          tile.innerHTML = `<video muted playsinline preload="auto" src="${srcFor(ch)}"></video><span class="tw-char">${ch}</span><span class="tw-status">writing…</span>`;
+          tile.innerHTML = `<video muted playsinline preload="auto"></video><span class="tw-char">${ch}</span><span class="tw-status">writing…</span>`;
           const vid = $('video', tile);
           vid.muted = true;
           vid.addEventListener('ended', () => { tile.dataset.state = 'done'; });
           tile.addEventListener('click', () => startPlay(tile, vid, true));
           row.appendChild(tile);
-          tiles.push({ tile, vid });
+          tiles.push({ tile, vid, url: srcFor(ch) });
         }
         twStage.appendChild(row);
       }
 
-      const staggerMs = speedMode === 'full' ? 2200 : 750;
-      tiles.forEach(({ tile, vid }, i) => {
-        const id = setTimeout(() => startPlay(tile, vid, false), i * staggerMs);
-        timers.push(id);
+      // Deduplicated parallel HTTP/2 fetch into RAM Blob URLs (bypasses browser 6-stream <video> throttle)
+      const uniqueUrls = [...new Set(tiles.map(t => t.url))];
+      Promise.all(uniqueUrls.map(u => loadBlobUrl(u).then(b => [u, b]))).then(pairs => {
+        if (myRun !== runId) return;
+        const map = Object.fromEntries(pairs);
+        tiles.forEach(({ vid, url }) => { vid.src = map[url]; });
+        const staggerMs = speedMode === 'full' ? 1400 : 420;
+        tiles.forEach(({ tile, vid }, i) => {
+          const id = setTimeout(() => startPlay(tile, vid, false), i * staggerMs);
+          timers.push(id);
+        });
       });
     };
 
