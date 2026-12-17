@@ -166,7 +166,7 @@
   const twForm = $('#twForm'), twInput = $('#twInput'), twCount = $('#twCount');
   const twStage = $('#twStage'), twHint = $('#twHint'), twReplay = $('#twReplay');
   if (twForm && twStage) {
-    const MAX_LEN = 16;
+    const MAX_LEN = 15;
     const ALLOWED_RE = /[^A-Z /,，;；|\\]/g;
     const SEP_RE = /[\s/,，;；|\\]+/;
     let speedMode = 'fast'; // 'fast' (4x) or 'full' (1x)
@@ -198,7 +198,7 @@
         twStage.innerHTML = '<p class="tw-empty">Type a word above and press Write.</p>';
         return;
       }
-      twHint.textContent = dropped ? 'Only A–Z and line-break separators (space, /, ,) are supported (up to 16 chars).' : '';
+      twHint.textContent = dropped ? 'Only A–Z and line-break separators (space, /, ,) are supported (up to 15 chars).' : '';
       currentWord = cleaned.trim();
       twStage.innerHTML = '';
 
@@ -241,7 +241,7 @@
       const { cleaned, dropped } = sanitize(twInput.value);
       if (cleaned !== twInput.value) twInput.value = cleaned;
       updateCounter();
-      twHint.textContent = dropped ? 'Letters A–Z and line-break separators (space, /, ,) only (max 16 chars).' : '';
+      twHint.textContent = dropped ? 'Letters A–Z and line-break separators (space, /, ,) only (max 15 chars).' : '';
     });
     twForm.addEventListener('submit', e => { e.preventDefault(); playWord(twInput.value); });
     twReplay.addEventListener('click', () => playWord(twInput.value || currentWord));
