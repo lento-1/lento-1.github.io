@@ -201,6 +201,7 @@
       twHint.textContent = dropped ? 'Only A–Z and line-break separators (space, /, ,) are supported (up to 15 chars).' : '';
       currentWord = cleaned.trim();
       twStage.innerHTML = '';
+      twStage.style.setProperty('--tw-cols', Math.max(5, ...lines.map(l => l.length)));
 
       const tiles = [];
       for (const line of lines) {

@@ -709,13 +709,15 @@ h1 .t-strong { display: block; font-size: .62em; letter-spacing: .02em; margin-b
 .tw-stage {
   margin-top: 14px; min-height: 180px; padding: 20px 14px;
   border-radius: 18px; background: var(--bg); border: 1px solid var(--line);
-  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
 }
 .tw-row {
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; width: 100%;
+  display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 10px; width: 100%;
 }
 .tw-tile {
-  position: relative; width: clamp(104px, 15.5vw, 178px); aspect-ratio: 1;
+  position: relative;
+  width: min(178px, calc((100% - (var(--tw-cols, 5) - 1) * 10px) / var(--tw-cols, 5)));
+  flex: 0 0 auto; aspect-ratio: 1;
   border-radius: 16px; overflow: hidden; background: #F7F8FA;
   border: 2px solid var(--line); cursor: pointer;
   box-shadow: 0 8px 22px -12px rgba(30,34,60,.25);
@@ -753,7 +755,8 @@ h1 .t-strong { display: block; font-size: .62em; letter-spacing: .02em; margin-b
 .tw-empty { font: 500 14px var(--body); color: var(--muted); }
 @media (max-width: 700px) {
   .tw-shell { padding: 18px 14px; }
-  .tw-tile { width: clamp(84px, 26vw, 128px); }
+  .tw-row { gap: 6px; }
+  .tw-tile { border-radius: 10px; width: min(128px, calc((100% - (var(--tw-cols, 5) - 1) * 6px) / var(--tw-cols, 5))); }
   .play-nav-btn span { font-size: 12px; }
 }
 
